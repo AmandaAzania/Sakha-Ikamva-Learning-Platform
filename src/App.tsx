@@ -1,3 +1,5 @@
+import Progress from './pages/Progress'
+import { useProgress } from './hooks/useProgress'
 import Confidence from './pages/Confidence'
 import Communication from './pages/Communication'
 import Reading from './pages/Reading'
@@ -70,6 +72,7 @@ const modules = [
 ]
 
 function App() {
+  const { progress, complete, reset, storageAvailable } = useProgress()
   const [activePage, setActivePage] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const [largeText, setLargeText] = useState(false)
@@ -294,27 +297,27 @@ function App() {
         )}
 
         {activePage === 'confidence' && (
-          <Confidence onBack={() => navigate('home')} />
+          <Confidence onBack={() => navigate('home')} onComplete={(id: string) => complete('confidence', id)} />
         )}
 
         {activePage === 'communication' && (
-          <Communication onBack={() => navigate('home')} />
+          <Communication onBack={() => navigate('home')} onComplete={(id: string) => complete('communication', id)} />
         )}
 
         {activePage === 'reading' && (
-          <Reading onBack={() => navigate('home')} />
+          <Reading onBack={() => navigate('home')} onComplete={(id: string) => complete('reading', id)} />
         )}
 
         {activePage === 'writing' && (
-          <Writing onBack={() => navigate('home')} />
+          <Writing onBack={() => navigate('home')} onComplete={(id: string) => complete('writing', id)} />
         )}
 
         {activePage === 'mathematics' && (
-          <Mathematics onBack={() => navigate('home')} />
+          <Mathematics onBack={() => navigate('home')} onComplete={(id: string) => complete('mathematics', id)} />
         )}
 
         {activePage === 'creative' && (
-          <CreativeLearning onBack={() => navigate('home')} />
+          <CreativeLearning onBack={() => navigate('home')} onComplete={(id: string) => complete('creative', id)} />
         )}
 
         {selectedModule &&
@@ -359,16 +362,13 @@ function App() {
         )}
 
         {activePage === 'progress' && (
-          <section className="content-panel">
-            <ChartNoAxesColumn size={36} />
-            <h1>My Progress</h1>
-            <p>Every small step matters.</p>
-
-            <div className="notice">
-              Your completed learning activities will appear here
-              when progress tracking is implemented.
-            </div>
-          </section>
+          <Progress
+            progress={progress}
+            onBack={() => navigate('home')}
+            onNavigate={navigate}
+            onReset={reset}
+            storageAvailable={storageAvailable}
+          />
         )}
 
         {activePage === 'settings' && (
