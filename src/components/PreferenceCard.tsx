@@ -1,0 +1,1 @@
+export default function PreferenceCard({label,selected,onClick}:{label:string;selected:boolean;onClick:()=>void}){return <button type="button" className={'pref-card '+(selected?'pref-selected':'')} aria-pressed={selected} onClick={onClick}>{label}<span aria-hidden="true">{selected?'✓':'○'}</span></button>}

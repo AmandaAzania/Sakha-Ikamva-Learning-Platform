@@ -1,3 +1,6 @@
+import Onboarding from './pages/Onboarding'
+import PersonalisedWelcome from './components/PersonalisedWelcome'
+import { useLearnerPreferences } from './hooks/useLearnerPreferences'
 import EducatorDashboard from './pages/EducatorDashboard'
 import Progress from './pages/Progress'
 import { useProgress } from './hooks/useProgress'
@@ -75,10 +78,12 @@ const modules = [
 
 function App() {
   const { progress, complete, reset, storageAvailable } = useProgress()
-  const [activePage, setActivePage] = useState('home')
+  const { preferences, setPreferences, storageAvailable: preferencesStorageAvailable } = useLearnerPreferences()
+  const [activePage, setActivePage] = useState(preferences.completed ? 'home' : 'onboarding')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [largeText, setLargeText] = useState(false)
-  const [highContrast, setHighContrast] = useState(false)
+  const { largeText, highContrast, reducedDistractions } = preferences
+  function setLargeText(value: boolean) { setPreferences(p => ({ ...p, largeText: value })) }
+  function setHighContrast(value: boolean) { setPreferences(p => ({ ...p, highContrast: value })) }
   const [audioMessage, setAudioMessage] = useState('')
 
   const selectedModule = modules.find(
@@ -115,7 +120,7 @@ function App() {
     <div
       className={`app ${largeText ? 'large-text' : ''} ${
         highContrast ? 'high-contrast' : ''
-      }`}
+      } ${reducedDistractions ? 'reduced-distractions' : ''}`}
     >
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
@@ -230,6 +235,13 @@ function App() {
 
         {audioMessage && <p role="status">{audioMessage}</p>}
 
+        {!preferencesStorageAvailable && <p role="status">Preferences cannot be saved in this browser.</p>}
+        {activePage === 'onboarding' && (
+          <Onboarding preferences={preferences}
+            onFinish={p => { setPreferences(p); navigate('home') }}
+            onSkip={() => { setPreferences(p => ({ ...p, completed: true })); navigate('home') }}
+          />
+        )}
         {activePage === 'home' && (
           <>
             <section className="hero">
@@ -262,6 +274,7 @@ function App() {
               </p>
             </section>
 
+            <PersonalisedWelcome preferences={preferences} onEdit={() => navigate('onboarding')} onNavigate={navigate} />
             <section className="learning-grid">
               {modules.map((module) => (
                 <button
@@ -388,6 +401,10 @@ function App() {
           <section className="content-panel">
             <h1>Make learning comfortable</h1>
             <p>Choose the settings that work best for you.</p>
+            <button className="secondary-button" onClick={() => navigate('onboarding')}>Change learning preferences</button>
+            <label className="setting-row">Reduced distractions
+              <input type="checkbox" checked={reducedDistractions} onChange={event => setPreferences(p => ({ ...p, reducedDistractions: event.target.checked }))} />
+            </label>
 
             <label className="setting-row">
               Larger text
