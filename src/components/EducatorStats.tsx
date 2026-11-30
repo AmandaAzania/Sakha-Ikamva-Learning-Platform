@@ -1,0 +1,2 @@
+import { learners,count,total } from '../data/educatorDemoData'
+export default function EducatorStats(){const completed=learners.reduce((s,l)=>s+count(l),0);return <div className="edu-stats">{[['Target learners',150],['Learners with activity',learners.filter(l=>count(l)>0).length],['Activities completed',completed],['Average completion',`${Math.round(completed/(learners.length*total)*100)}%`]].map(([label,value])=><article key={label}><p>{label}</p><strong>{value}</strong></article>)}</div>}

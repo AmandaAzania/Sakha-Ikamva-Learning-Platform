@@ -1,3 +1,4 @@
+import EducatorDashboard from './pages/EducatorDashboard'
 import Progress from './pages/Progress'
 import { useProgress } from './hooks/useProgress'
 import Confidence from './pages/Confidence'
@@ -24,6 +25,7 @@ import {
   ArrowRight,
   Settings,
   Heart,
+  Presentation,
 } from 'lucide-react'
 
 const modules = [
@@ -170,6 +172,13 @@ function App() {
           >
             <Settings size={21} /> Accessibility
           </button>
+          <p className="nav-label">EDUCATOR DEMO</p>
+          <button
+            className={activePage === 'educator' ? 'nav-active' : ''}
+            onClick={() => navigate('educator')}
+          >
+            <Presentation size={21} /> Educator Dashboard
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -191,7 +200,7 @@ function App() {
           </button>
 
           <div>
-            <h3>My Learning Space</h3>
+            <h3>{activePage === 'educator' ? 'Educator Portal · Demo' : 'My Learning Space'}</h3>
             <p>Sakha Ikamva Pilot Programme</p>
           </div>
 
@@ -369,6 +378,10 @@ function App() {
             onReset={reset}
             storageAvailable={storageAvailable}
           />
+        )}
+
+        {activePage === 'educator' && (
+          <EducatorDashboard onBack={() => navigate('home')} />
         )}
 
         {activePage === 'settings' && (

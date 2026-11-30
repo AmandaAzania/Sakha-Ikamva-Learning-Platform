@@ -1,0 +1,2 @@
+import { learners,moduleNames,totals } from '../data/educatorDemoData'
+export default function ModuleAnalytics(){return <section className="edu-panel"><h2>Learning module completion</h2>{moduleNames.map((name,i)=>{const p=Math.round(100*learners.reduce((s,l)=>s+l.completed[i],0)/(learners.length*totals[i]));return <div className="edu-metric" key={name}><label>{name} — {p}%</label><progress max={100} value={p} aria-label={name}/></div>})}</section>}
