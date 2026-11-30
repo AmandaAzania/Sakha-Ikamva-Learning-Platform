@@ -1,3 +1,6 @@
+import PortalSelection from './pages/PortalSelection'
+import { usePortal } from './hooks/usePortal'
+import type { Portal } from './types/portal'
 import Onboarding from './pages/Onboarding'
 import PersonalisedWelcome from './components/PersonalisedWelcome'
 import { useLearnerPreferences } from './hooks/useLearnerPreferences'
@@ -29,6 +32,7 @@ import {
   Settings,
   Heart,
   Presentation,
+  ArrowLeftRight,
 } from 'lucide-react'
 
 const modules = [
@@ -79,7 +83,8 @@ const modules = [
 function App() {
   const { progress, complete, reset, storageAvailable } = useProgress()
   const { preferences, setPreferences, storageAvailable: preferencesStorageAvailable } = useLearnerPreferences()
-  const [activePage, setActivePage] = useState(preferences.completed ? 'home' : 'onboarding')
+  const { portal, selectPortal, switchPortal } = usePortal()
+  const [activePage, setActivePage] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const { largeText, highContrast, reducedDistractions } = preferences
   function setLargeText(value: boolean) { setPreferences(p => ({ ...p, largeText: value })) }
@@ -100,6 +105,16 @@ function App() {
     window.scrollTo(0, 0)
   }
 
+  function enterPortal(choice: Portal) {
+    selectPortal(choice)
+    navigate(choice === 'educator' ? 'educator' : preferences.completed ? 'home' : 'onboarding')
+  }
+
+  function returnToPortals() {
+    navigate('home')
+    switchPortal()
+  }
+
   function speak(text: string) {
     if (!('speechSynthesis' in window)) {
       setAudioMessage('Read-aloud is unavailable in this browser.')
@@ -114,6 +129,10 @@ function App() {
     speech.rate = 0.85
 
     window.speechSynthesis.speak(speech)
+  }
+
+  if (!portal) {
+    return <div className={`${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reducedDistractions ? 'reduced-distractions' : ''}`}><PortalSelection onSelect={enterPortal} /></div>
   }
 
   return (
@@ -134,9 +153,9 @@ function App() {
           </div>
         </div>
 
-        <p className="nav-label">MY LEARNING SPACE</p>
-
         <nav>
+          {portal === 'learner' && <>
+          <p className="nav-label">MY LEARNING SPACE</p>
           <button
             className={activePage === 'home' ? 'nav-active' : ''}
             onClick={() => navigate('home')}
@@ -177,6 +196,8 @@ function App() {
           >
             <Settings size={21} /> Accessibility
           </button>
+          </>}
+          {portal === 'educator' && <>
           <p className="nav-label">EDUCATOR DEMO</p>
           <button
             className={activePage === 'educator' ? 'nav-active' : ''}
@@ -184,6 +205,9 @@ function App() {
           >
             <Presentation size={21} /> Educator Dashboard
           </button>
+          </>}
+          <p className="nav-label">PORTALS</p>
+          <button onClick={returnToPortals}><ArrowLeftRight size={21} /> Switch Portal</button>
         </nav>
 
         <div className="sidebar-footer">
@@ -229,7 +253,7 @@ function App() {
               A+
             </button>
 
-            <div className="avatar" aria-label="Demo learner">L</div>
+            <div className="avatar" aria-label={portal === 'educator' ? 'Demo educator' : 'Demo learner'}>{portal === 'educator' ? 'E' : 'L'}</div>
           </div>
         </header>
 
@@ -394,7 +418,7 @@ function App() {
         )}
 
         {activePage === 'educator' && (
-          <EducatorDashboard onBack={() => navigate('home')} />
+          <EducatorDashboard onBack={returnToPortals} />
         )}
 
         {activePage === 'settings' && (
